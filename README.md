@@ -21,8 +21,8 @@
 
 ## 核心 5 步流水线
 
-1. **轻量 4 文件定向投喂（防上下文污染）**：写第 `N` 章只读 `02_` 静态词典 + `04_` 动态账本 + `03_` 本章及后两章细纲 + 紧邻前 1–2 章正文，写到 500 章上下文负担依然恒定。
-2. **谋略与去 AI 味创作**：动笔前强制对齐 `references/craft-and-review-rubric.md`（六大计谋法则：明局→暗局→反杀局、绝不降智反派、明牌伏笔、极限时间差、视觉名场面、赢后留新患）。
+1. **分片轻量加载 + 预算硬门禁（云端省额度、16 GB 本地 12B/14B 不爆显存）**：写第 `N` 章只打包 `02_核心铁律与速查.md` + 当章舞台 `world/<stage>.md` + 出场角色卡 `characters/<role>.md` + 热账本 `04_`（≤2500 字）+ `03_` 切片 + 前章尾段，用 `scripts/pack_context.py` 把单章上下文从 4 万字符压至 **≤1.4 万字符**。
+2. **谋略与去 AI 味创作**：写手仅加载超精简 `references/writer-card.md`（≤900 字，六大计谋法则 + 去 AI 味红线），避免把冗长审稿文档塞进写作上下文。
 3. **自动质检硬门禁（`scripts/check_chapter.py`）**：一键校验纯汉字数、含标点总字数、手机端平均段长、破折号数量、Markdown 残留、违禁词/现实品牌、系统弹窗腔和常见 AI 陈词滥调。
 4. **独立审稿编辑门禁**：另开只读审稿子代理（或独立会话）按 6 项清单核查时间线、规则边界、证据链、伏笔与人设口癖，修复全部 Critical/Important 后复审放行。
 5. **写完必刷新动态账本（`04_剧情状态与伏笔账本.md`）**：更新精确时间、倒计时、人物/道具/能力变化、未回收伏笔与滚动 5 章细摘；每 10–15 章即可零成本开新对话无缝接棒。
@@ -35,16 +35,21 @@
 chinese-webnovel-skill/
 ├── SKILL.md                               # Skill 主入口（YAML 元数据 + 5 步流程 + 反偷懒清单）
 ├── references/
-│   └── craft-and-review-rubric.md         # 六大计谋法则 + 去 AI 味清单 + 独立审稿 6 项标准
+│   ├── craft-and-review-rubric.md         # 完整审稿版：六大计谋法则 + 去 AI 味清单 + 独立审稿 6 项标准
+│   └── writer-card.md                     # 超精简写手红线卡（≤900 字，专为省上下文设计）
 ├── scripts/
-│   └── check_chapter.py                   # 零依赖 Python 3 章节自动质检脚本
-├── templates/                             # 新开书直接复制的 4 份开荒模板
+│   ├── check_chapter.py                   # 零依赖 Python 3 章节自动质检脚本
+│   └── pack_context.py                    # 零依赖 Python 3 上下文分片打包与预算门禁脚本
+├── templates/                             # 新开书直接复制的开荒模板
 │   ├── 00_策划与设定总纲.template.md
 │   ├── 02_世界观细则与词典.template.md
 │   ├── 03_分卷细纲.template.md
-│   └── 04_剧情状态与伏笔账本.template.md
+│   ├── 04_剧情状态与伏笔账本.template.md
+│   ├── 04_冷归档_历史里程碑.template.md
+│   └── forbidden.txt.example
 ├── tests/
-│   └── test_check_chapter.py              # check_chapter.py 标准库单元测试
+│   ├── test_check_chapter.py              # check_chapter.py 标准库单元测试
+│   └── test_pack_context.py               # pack_context.py 标准库单元测试
 ├── LICENSE                                # MIT
 └── README.md
 ```
@@ -72,6 +77,28 @@ git clone https://github.com/Kendery/chinese-webnovel-skill.git ~/.agents/skills
 # 或使用 skills CLI（仓库公开后）
 npx skills add Kendery/chinese-webnovel-skill
 ```
+
+---
+
+## 上下文预算打包脚本 `scripts/pack_context.py` 用法
+
+专治“长篇词典越写越肥导致云端烧额度、16 GB 本地 12B/14B 模型首字慢/爆 KV Cache”。
+
+```bash
+# 按 16 GB 本地模型预算（14,000 字符）打包当章最小上下文，超预算自动报出最肥文件
+python3 scripts/pack_context.py --profile local-16gb \
+  --files 02_核心铁律与速查.md world/earth.md characters/protagonist.md 04_剧情状态与伏笔账本.md references/writer-card.md \
+  --slice 03_第一卷分章细纲.md:200-260 \
+  --tail chapters/第005章.md:1200 \
+  --tail chapters/第006章.md:900 \
+  --out /tmp/ch007_context.md
+
+# 云端档预算（25,000 字符）或自定义上限 + JSON 输出
+python3 scripts/pack_context.py --profile cloud --files ... --json
+python3 scripts/pack_context.py --max-chars 12000 --files ...
+```
+
+**退出码**：`0` = 预算内通过；`1` = 超预算（附 `[TRIM HINT]` 指出应优先裁剪的大文件）；`2` = 文件不存在或参数错误。
 
 ---
 
