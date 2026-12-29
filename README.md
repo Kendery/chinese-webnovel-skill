@@ -56,21 +56,21 @@ chinese-webnovel-skill/
 ### Antigravity（工作区或全局）
 将本仓库放到你的创作工作区 `.agents/skills/writing-chinese-webnovel/` 下（或 `~/.gemini/config/skills/writing-chinese-webnovel/`）：
 ```bash
-git clone https://github.com/<your-username>/chinese-webnovel-skill.git .agents/skills/writing-chinese-webnovel
+git clone https://github.com/Kendery/chinese-webnovel-skill.git .agents/skills/writing-chinese-webnovel
 ```
 
 ### Claude Code
 ```bash
-git clone https://github.com/<your-username>/chinese-webnovel-skill.git .claude/skills/writing-chinese-webnovel
+git clone https://github.com/Kendery/chinese-webnovel-skill.git .claude/skills/writing-chinese-webnovel
 ```
 
 ### Cursor / Codex / 其他兼容 Harness
 ```bash
 # 全局跨工具目录
-git clone https://github.com/<your-username>/chinese-webnovel-skill.git ~/.agents/skills/writing-chinese-webnovel
+git clone https://github.com/Kendery/chinese-webnovel-skill.git ~/.agents/skills/writing-chinese-webnovel
 
 # 或使用 skills CLI（仓库公开后）
-npx skills add <your-username>/chinese-webnovel-skill
+npx skills add Kendery/chinese-webnovel-skill
 ```
 
 ---
